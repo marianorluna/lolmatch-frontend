@@ -235,7 +235,16 @@ export function ProfileStatsContent() {
                   {stats.rank.tier} {stats.rank.rank}
                 </div>
                 <div className="text-sm text-muted-foreground mt-1">
-                  {stats.rank.lp} LP • <span className={stats.rank.winrate >= 50 ? "text-green-500" : "text-red-500"}>{stats.rank.winrate}% WR</span>
+                  {stats.rank.lp} LP •{" "}
+                  <span
+                    className={
+                      (stats.rank.winrate ?? 0) >= 50
+                        ? "text-green-500"
+                        : "text-red-500"
+                    }
+                  >
+                    {stats.rank.winrate ?? 0}% WR
+                  </span>
                 </div>
                 <div className="text-xs text-muted-foreground mt-2">
                   {stats.rank.wins}W - {stats.rank.losses}L

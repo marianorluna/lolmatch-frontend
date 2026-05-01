@@ -12,10 +12,10 @@ import { ResponsiveTabsNav } from "../components/ResponsiveTabsNav";
 
 //página de estadísticas y acceso público (punto de entrada de la app)
 export function Statistics() {
-  const [activeTab, setActiveTab] = useState("champions");
+  const [activeTab, setActiveTab] = useState("search");
   const tabItems = [
-    { label: "Champions Stats", value: "champions", private: false },
     { label: "Summoner Search", value: "search", private: false },
+    { label: "Champions Stats", value: "champions", private: false },
     //{ label: "Leaderboard", value: "leaderboard", private: false },
   ];
 
@@ -36,12 +36,12 @@ export function Statistics() {
       />
 
       {/* Content */}
-      <TabsContent value="champions">
-        <ChampionStats />
-      </TabsContent>
-
       <TabsContent value="search">
         <SummonerSearch />
+      </TabsContent>
+
+      <TabsContent value="champions">
+        <ChampionStats />
       </TabsContent>
 
       {/* <TabsContent value="leaderboard">

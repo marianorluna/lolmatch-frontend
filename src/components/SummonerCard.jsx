@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import axios from "axios";
 import {
   Card,
@@ -8,16 +8,24 @@ import {
 } from "../components/ui/card";
 import { Loader2 } from "lucide-react";
 import { Badge } from "../components/ui/badge";
-import { IMG_DEFAULT, IMG_ROLES } from "../constants/images";
+import { IMG_DEFAULT } from "../constants/images";
 
 const API_BASE = import.meta.env.VITE_API_URL;
 
 //tarjeta para mostrar jugadores en SummonerSearch
 //gestiona todos los estados: card por defecto, loading, error y datos reales
-export function SummonerCard({ summonerName, gameName, tagLine, onError }) {
+export function SummonerCard({
+  summonerName,
+  gameName,
+  tagLine,
+  region = "EUW",
+  onError,
+}) {
   const [summoner, setSummoner] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const onErrorRef = useRef(onError);
+  onErrorRef.current = onError;
 
   //comprobar si hay parámetros para hacer la búsqueda
   const hasSearchParams = summonerName || (gameName && tagLine);
@@ -31,26 +39,29 @@ export function SummonerCard({ summonerName, gameName, tagLine, onError }) {
       return;
     }
 
+    const ac = new AbortController();
+
     const fetchSummoner = async () => {
       setLoading(true);
       setError(null);
 
       try {
+        const regionQ = encodeURIComponent(region);
         const query = summonerName
           ? `${API_BASE}/lol/summoner?summonerName=${encodeURIComponent(
             summonerName
-          )}`
+          )}&region=${regionQ}`
           : `${API_BASE}/lol/summoner?gameName=${encodeURIComponent(
             gameName
-          )}&tagLine=${encodeURIComponent(tagLine)}`;
+          )}&tagLine=${encodeURIComponent(tagLine)}&region=${regionQ}`;
 
-        const response = await axios.get(query);
+        const response = await axios.get(query, { signal: ac.signal });
 
         if (response.data.error) {
           const errMsg = response.data.error;
           setError(errMsg);
           setSummoner(null);
-          if (onError) onError(errMsg);
+          onErrorRef.current?.();
           return;
         }
 
@@ -61,25 +72,31 @@ export function SummonerCard({ summonerName, gameName, tagLine, onError }) {
           const errMsg = "Summoner no encontrado";
           setError(errMsg);
           setSummoner(null);
-          if (onError) onError(errMsg);
+          onErrorRef.current?.();
           return;
         }
 
         setSummoner(data);
       } catch (err) {
+        if (err.code === "ERR_CANCELED" || err.name === "CanceledError") {
+          return;
+        }
         console.error("Error fetching summoner:", err);
         const errMsg =
           err.response?.data?.error || `Error al obtener datos: ${err.message}`;
         setError(errMsg);
         setSummoner(null);
-        if (onError) onError(errMsg);
+        onErrorRef.current?.();
       } finally {
-        setLoading(false);
+        if (!ac.signal.aborted) {
+          setLoading(false);
+        }
       }
     };
 
     fetchSummoner();
-  }, [summonerName, gameName, tagLine, onError, hasSearchParams]);
+    return () => ac.abort();
+  }, [summonerName, gameName, tagLine, region, hasSearchParams]);
 
   //tarjeta por defecto (sin búsqueda o con error después de cargar)
   const showDefaultCard = !hasSearchParams || (error && !loading) || (!loading && !summoner && hasSearchParams);
@@ -142,9 +159,9 @@ export function SummonerCard({ summonerName, gameName, tagLine, onError }) {
             {/* Cuadrante 4: Winrate */}
             <div className="flex flex-col items-center justify-center p-4 bg-neutral-800/50">
               <span className="text-xs text-gray-500 mb-2 font-medium uppercase">
-                Winrate
+                Top maestría
               </span>
-              <span className="text-xl font-semibold text-gray-400">
+              <span className="text-sm font-semibold text-gray-400 text-center px-1">
                 --
               </span>
             </div>
@@ -184,8 +201,8 @@ export function SummonerCard({ summonerName, gameName, tagLine, onError }) {
               <span className="text-sm font-semibold text-gray-400 text-center px-2">--</span>
             </div>
             <div className="flex flex-col items-center justify-center p-4 bg-neutral-800/50">
-              <span className="text-xs text-gray-500 mb-2 font-medium uppercase">Winrate</span>
-              <span className="text-xl font-semibold text-gray-400">--</span>
+              <span className="text-xs text-gray-500 mb-2 font-medium uppercase">Top maestría</span>
+              <span className="text-sm font-semibold text-gray-400 text-center px-1">--</span>
             </div>
           </div>
         </div>
@@ -193,10 +210,16 @@ export function SummonerCard({ summonerName, gameName, tagLine, onError }) {
     );
   }
 
-  //parsear tier para separar rank y tier
   const tierParts = summoner.tier ? summoner.tier.split(" ") : [];
-  const rank = tierParts.length > 0 ? tierParts[0] : "Unranked";
-  const tier = tierParts.length > 1 ? tierParts[1] : (tierParts[0] && tierParts[0] !== "Unranked" ? tierParts[0] : "N/A");
+  const rankFallback = tierParts.length > 0 ? tierParts[0] : "Unranked";
+  const tierFallback =
+    tierParts.length > 1
+      ? tierParts[1]
+      : tierParts[0] && tierParts[0] !== "Unranked"
+        ? tierParts[0]
+        : "N/A";
+  const rank = summoner.rankBadge ?? rankFallback;
+  const tier = summoner.tierBadge ?? tierFallback;
 
   //tarjeta con datos reales
   return (
@@ -257,15 +280,18 @@ export function SummonerCard({ summonerName, gameName, tagLine, onError }) {
             </span>
           </div>
 
-          {/* Cuadrante 4: Winrate */}
-          <div className="flex flex-col items-center justify-center p-4 bg-neutral-800/50">
-            <span className="text-xs text-white/70 mb-2 font-medium uppercase">
-              Winrate
-            </span>
-            <span className="text-xl font-semibold text-white">
-              {summoner.winrate || "N/A"}
-            </span>
-          </div>
+            {/* Cuadrante 4: top maestría (Honor no está en Developer API LoL); ver título tooltip */}
+            <div
+              className="flex flex-col items-center justify-center p-4 bg-neutral-800/50"
+              title="Riot no publica nivel de Honor en la API de productos. Este valor es tu campeón con más puntos de maestría (champion-mastery-v4)."
+            >
+              <span className="text-xs text-white/70 mb-2 font-medium uppercase">
+                Top maestría
+              </span>
+              <span className="text-sm font-semibold text-white text-center px-1 leading-snug">
+                {summoner.masteryTop || "—"}
+              </span>
+            </div>
         </div>
       </div>
     </Card>
