@@ -3,13 +3,11 @@ import { useAuth } from "../context/AuthContext";
 import { warmUpBackend } from "../services/bootstrapService";
 
 const MIN_SPLASH_MS = 1500;
-const PROGRESS_TICK_MS = 50;
 
 export function useAppBootstrap({ enabled = true } = {}) {
   const { loading: authLoading } = useAuth();
-  const [progress, setProgress] = useState(enabled ? 0 : 100);
   const [message, setMessage] = useState(
-    enabled ? "Despertando servidor..." : ""
+    enabled ? "Waking up server..." : ""
   );
   const [error, setError] = useState(null);
   const [healthReady, setHealthReady] = useState(!enabled);
@@ -22,8 +20,7 @@ export function useAppBootstrap({ enabled = true } = {}) {
 
   const retry = useCallback(() => {
     startTimeRef.current = Date.now();
-    setProgress(0);
-    setMessage("Despertando servidor...");
+    setMessage("Waking up server...");
     setError(null);
     setHealthReady(false);
     setMinTimeReady(false);
@@ -38,9 +35,8 @@ export function useAppBootstrap({ enabled = true } = {}) {
     const runWarmUp = async () => {
       try {
         await warmUpBackend({
-          onProgress: (percent, msg) => {
+          onStatus: (msg) => {
             if (cancelled) return;
-            setProgress((prev) => Math.max(prev, percent));
             setMessage(msg);
           },
         });
@@ -52,7 +48,7 @@ export function useAppBootstrap({ enabled = true } = {}) {
         setError(
           err instanceof Error
             ? err.message
-            : "No se pudo conectar con el servidor."
+            : "Could not connect to the server. Please try again in a moment."
         );
       }
     };
@@ -77,37 +73,17 @@ export function useAppBootstrap({ enabled = true } = {}) {
   useEffect(() => {
     if (!enabled || error) return;
 
-    const interval = setInterval(() => {
-      setProgress((prev) => {
-        let target = 10;
-
-        if (!healthReady) {
-          target = Math.max(prev, 10);
-        } else if (authLoading) {
-          target = 60;
-        } else if (!minTimeReady) {
-          target = 85;
-        } else {
-          target = 100;
-        }
-
-        if (prev >= target) return prev;
-        return Math.min(target, prev + 1);
-      });
-
-      if (healthReady && authLoading) {
-        setMessage("Verificando sesión...");
-      } else if (healthReady && !authLoading) {
-        setMessage("LOADING...");
-      }
-    }, PROGRESS_TICK_MS);
-
-    return () => clearInterval(interval);
+    if (!healthReady) {
+      setMessage("Waking up server...");
+    } else if (authLoading) {
+      setMessage("Verifying session...");
+    } else if (!minTimeReady) {
+      setMessage("Almost ready...");
+    }
   }, [enabled, error, healthReady, authLoading, minTimeReady]);
 
   return {
     isReady,
-    progress,
     message,
     error,
     retry,

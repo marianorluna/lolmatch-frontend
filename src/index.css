@@ -195,3 +195,16 @@
   scrollbar-color: var(--sidebar-accent) var(--sidebar);
   scrollbar-width: thin;
 }
+
+@keyframes splash-indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(350%);
+  }
+}
+
+.animate-splash-indeterminate {
+  animation: splash-indeterminate 1.5s ease-in-out infinite;
+}

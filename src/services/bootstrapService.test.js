@@ -43,13 +43,12 @@ describe("bootstrapService", () => {
   describe("warmUpBackend", () => {
     it("should resolve on first successful attempt", async () => {
       fetch.mockResolvedValue({ ok: true });
-      const onProgress = vi.fn();
+      const onStatus = vi.fn();
 
-      await warmUpBackend({ onProgress });
+      await warmUpBackend({ onStatus });
 
       expect(fetch).toHaveBeenCalledTimes(1);
-      expect(onProgress).toHaveBeenCalledWith(10, "Despertando servidor...");
-      expect(onProgress).toHaveBeenCalledWith(60, "Despertando servidor...");
+      expect(onStatus).toHaveBeenCalledWith("Waking up server...");
     });
 
     it("should retry after network failure and then resolve", async () => {
@@ -59,14 +58,14 @@ describe("bootstrapService", () => {
         .mockRejectedValueOnce(new Error("Network error"))
         .mockResolvedValueOnce({ ok: true });
 
-      const onProgress = vi.fn();
-      const warmUpPromise = warmUpBackend({ onProgress });
+      const onStatus = vi.fn();
+      const warmUpPromise = warmUpBackend({ onStatus });
 
       await vi.advanceTimersByTimeAsync(RETRY_DELAY_MS);
       await warmUpPromise;
 
       expect(fetch).toHaveBeenCalledTimes(2);
-      expect(onProgress).toHaveBeenCalledWith(10, "Despertando servidor...");
+      expect(onStatus).toHaveBeenCalledWith("Waking up server...");
 
       vi.useRealTimers();
     });
@@ -75,16 +74,16 @@ describe("bootstrapService", () => {
       vi.useFakeTimers();
 
       fetch.mockRejectedValue(new Error("Network error"));
-      const onProgress = vi.fn();
+      const onStatus = vi.fn();
 
       const warmUpPromise = warmUpBackend({
         maxWaitMs: MAX_WAIT_MS,
         retryDelayMs: RETRY_DELAY_MS,
-        onProgress,
+        onStatus,
       });
 
       const rejection = expect(warmUpPromise).rejects.toThrow(
-        "No se pudo conectar con el servidor"
+        "Could not connect to the server"
       );
 
       await vi.advanceTimersByTimeAsync(MAX_WAIT_MS + RETRY_DELAY_MS);

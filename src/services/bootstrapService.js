@@ -5,6 +5,10 @@ export const MAX_WAIT_MS = 90000;
 export const HEALTH_ENDPOINT = "auth/health";
 const FETCH_TIMEOUT_MS = 10000;
 
+const WAKING_UP_MESSAGE = "Waking up server...";
+const CONNECTION_ERROR_MESSAGE =
+  "Could not connect to the server. Please try again in a moment.";
+
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -25,15 +29,12 @@ export async function checkBackendHealth(signal) {
 export async function warmUpBackend({
   retryDelayMs = RETRY_DELAY_MS,
   maxWaitMs = MAX_WAIT_MS,
-  onProgress,
+  onStatus,
 } = {}) {
   const startTime = Date.now();
 
   while (Date.now() - startTime < maxWaitMs) {
-    const elapsed = Date.now() - startTime;
-    const percent = Math.min(60, 10 + Math.floor((elapsed / maxWaitMs) * 50));
-
-    onProgress?.(percent, "Despertando servidor...");
+    onStatus?.(WAKING_UP_MESSAGE);
 
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
@@ -41,7 +42,7 @@ export async function warmUpBackend({
     try {
       await checkBackendHealth(controller.signal);
       clearTimeout(timeoutId);
-      onProgress?.(60, "Despertando servidor...");
+      onStatus?.(WAKING_UP_MESSAGE);
       return;
     } catch {
       clearTimeout(timeoutId);
@@ -54,7 +55,5 @@ export async function warmUpBackend({
     }
   }
 
-  throw new Error(
-    "No se pudo conectar con el servidor. Inténtalo de nuevo en unos momentos."
-  );
+  throw new Error(CONNECTION_ERROR_MESSAGE);
 }

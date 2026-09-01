@@ -13,7 +13,7 @@ function App() {
     return sessionStorage.getItem("splashShown") !== "open";
   });
 
-  const { isReady, progress, message, error, retry } = useAppBootstrap({
+  const { isReady, message, error, retry } = useAppBootstrap({
     enabled: splashLoader,
   });
 
@@ -29,7 +29,6 @@ function App() {
       {/* si ya se ha mostrado, no vuelve a mostrarlo si recagamos */}
       {splashLoader ? (
         <SplashScreen
-          progress={progress}
           message={message}
           error={error}
           onRetry={retry}

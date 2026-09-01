@@ -1,10 +1,9 @@
-import { Progress } from "../components/ui/progress";
+import { IndeterminateProgress } from "../components/ui/indeterminate-progress";
 import { Button } from "../components/ui/button";
 import { IMG_DEFAULT } from "../constants/images";
 
 export function SplashScreen({
-  progress = 0,
-  message = "LOADING...",
+  message = "Waking up server...",
   error = null,
   onRetry,
 }) {
@@ -22,19 +21,23 @@ export function SplashScreen({
         <h1 className="text-6xl font-bold mb-12 text-center">LOL MATCH</h1>
 
         {error ? (
-          <div className="flex flex-col items-center gap-4 mb-16">
+          <div className="flex flex-col items-center gap-4">
             <p className="text-xl text-center text-red-400 max-w-md">{error}</p>
             <Button onClick={onRetry} variant="outline">
-              Reintentar
+              Retry
             </Button>
           </div>
         ) : (
-          <p className="text-2xl mb-16 text-gray-300">{message}</p>
-        )}
+          <div className="flex flex-col items-center gap-4">
+            <p className="text-2xl text-gray-300">{message}</p>
 
-        <div className="w-64">
-          <Progress value={progress} className="h-3" />
-        </div>
+            <div className="w-64">
+              <IndeterminateProgress />
+            </div>
+
+            <p className="text-lg text-gray-400">Loading...</p>
+          </div>
+        )}
       </div>
 
       <p className="text-xl font-medium text-gray-300 text-center pb-4">
