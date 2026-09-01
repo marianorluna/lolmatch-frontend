@@ -1,28 +1,13 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { Progress } from "../components/ui/progress";
-import { useAuth } from "../context/AuthContext";
+import { Button } from "../components/ui/button";
 import { IMG_DEFAULT } from "../constants/images";
 
-//página de pantalla de carga inicial
-export function SplashScreen() {
-  const [progress, setProgress] = useState(0);
-  const navigate = useNavigate();
-  const { loading } = useAuth();
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setProgress((prev) => (prev < 100 ? prev + 1 : 100));
-    }, 30);
-    return () => clearInterval(interval);
-  }, []);
-
-  useEffect(() => {
-    if (!loading && progress === 100) {
-      navigate("/start/statistics");
-    }
-  }, [loading, progress, navigate]);
-
+export function SplashScreen({
+  progress = 0,
+  message = "LOADING...",
+  error = null,
+  onRetry,
+}) {
   return (
     <div className="flex flex-col h-screen bg-muted px-4 py-8">
       <div className="flex flex-col items-center justify-center flex-grow">
@@ -35,7 +20,17 @@ export function SplashScreen() {
         </div>
 
         <h1 className="text-6xl font-bold mb-12 text-center">LOL MATCH</h1>
-        <p className="text-2xl mb-16 text-gray-300">LOADING...</p>
+
+        {error ? (
+          <div className="flex flex-col items-center gap-4 mb-16">
+            <p className="text-xl text-center text-red-400 max-w-md">{error}</p>
+            <Button onClick={onRetry} variant="outline">
+              Reintentar
+            </Button>
+          </div>
+        ) : (
+          <p className="text-2xl mb-16 text-gray-300">{message}</p>
+        )}
 
         <div className="w-64">
           <Progress value={progress} className="h-3" />

@@ -17,7 +17,10 @@ export function useSessionCheck(API_URL) {
   useEffect(() => {
     //si ingreso el token para verificar la cuenta, no hace falta
     //comprobar que estoy conectado
-    if (skipSessionCheck) return;
+    if (skipSessionCheck) {
+      dispatch({ type: "CHECK_SESSION_FAILURE" });
+      return;
+    }
 
     const checkSession = async () => {
       dispatch({ type: "CHECK_SESSION_START" });
