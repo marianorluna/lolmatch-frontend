@@ -443,7 +443,7 @@ Estado del chat:
 - `multer-storage-cloudinary` para almacenamiento directo
 - Transformaciones automáticas (resize, format)
 
-### Zoho Mail (SMTP)
+### Correo (Strategy: Zoho SMTP / Brevo API)
 
 **Uso:**
 
@@ -460,7 +460,7 @@ Estado del chat:
 - Código 2FA
 - Notificaciones de seguridad
 
-El backend envía los correos por SMTP de Zoho a través de `config/mailer.js` (nodemailer).
+El backend centraliza el envío en `config/mailer.js`: usa Zoho SMTP (nodemailer) en local y la API HTTPS de Brevo en producción (Render free bloquea los puertos SMTP). Los utils solo consumen `sendMail(...)`.
 
 ## 🔐 Seguridad
 
