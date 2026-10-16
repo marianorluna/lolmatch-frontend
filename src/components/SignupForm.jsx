@@ -89,7 +89,7 @@ export function SignupForm({ className, ...props }) {
                       <FormLabel>Email</FormLabel>
                       <FormControl>
                         <Input
-                          placeholder="summoner@lolmatch.online"
+                          placeholder="summoner@email.com"
                           {...field}
                         />
                       </FormControl>

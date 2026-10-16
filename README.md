@@ -398,7 +398,6 @@ const result = await makeRequest("/users", "POST", { name: "John" });
 - Soporte para cookies (credentials: 'include')
 - Parsing de errores de validación
 - Manejo automático de errores 401 (limpieza de cookies)
-- Soporte multi-dominio (lol-match.netlify.app y lolmatch.online)
 
 ### authService
 
@@ -524,13 +523,12 @@ Al cargar la aplicación, `useSessionCheck` verifica automáticamente si hay una
 - Si hay sesión válida, carga los datos del usuario
 - Si no hay sesión o recibe 401, limpia cookies y mantiene el estado de no autenticado
 
-### Soporte Multi-Dominio
+### Manejo de Sesión y Cookies
 
-La aplicación soporta múltiples dominios (lol-match.netlify.app y lolmatch.online):
+La aplicación se sirve en `https://lol-match.netlify.app`:
 
 - **Interceptor de Autenticación**: `authInterceptor.js` maneja automáticamente errores 401
-- **Limpieza Automática**: Cuando se detecta un 401, se limpian todas las cookies de autenticación
-- **Transición Transparente**: Los usuarios pueden cambiar entre dominios sin problemas
+- **Limpieza Automática**: Cuando se detecta un 401, se limpian las cookies de autenticación
 - **Manejo Centralizado**: Todos los servicios API usan el interceptor para manejar errores de autenticación
 
 **Componentes clave:**
@@ -620,7 +618,6 @@ const isMobile = useIsMobile();
 - Verificar que las cookies se estén enviando (credentials: 'include')
 - Revisar la configuración de CORS en el backend
 - Verificar que el token JWT sea válido
-- Si cambias de dominio (netlify.app a lolmatch.online), las cookies se limpian automáticamente
 - Los errores 401 se manejan automáticamente limpiando cookies y forzando re-autenticación
 
 ### Errores en tests de Cypress

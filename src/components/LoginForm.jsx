@@ -219,7 +219,7 @@ export function LoginForm({ className, ...props }) {
                       <FormLabel>Email</FormLabel>
                       <FormControl>
                         <Input
-                          placeholder="miusuario@lolmatch.com"
+                          placeholder="usuario@email.com"
                           {...field}
                         />
                       </FormControl>

@@ -197,7 +197,6 @@ Utils Layer
 
 **Funcionalidades:**
 - Limpieza automática de cookies cuando se detecta error 401
-- Soporte para múltiples dominios (netlify.app y lolmatch.online)
 - Manejo centralizado de errores de autenticación
 
 ## 🔄 Flujo de Datos
@@ -373,14 +372,13 @@ Gestiona el estado de autenticación:
 - Actualización de datos de usuario
 - Gestión de cookies
 - Manejo automático de errores 401
-- Limpieza de cookies en múltiples dominios
+- Limpieza de cookies al expirar la sesión
 ```
 
-**Soporte Multi-Dominio:**
+**Manejo de Sesión:**
 - Detecta automáticamente cuando la sesión expira (401)
-- Limpia cookies del dominio actual y dominios anteriores
-- Permite transición transparente entre dominios (netlify.app ↔ lolmatch.online)
-- No requiere intervención del usuario al cambiar de dominio
+- Limpia las cookies de autenticación del dominio actual
+- No requiere intervención del usuario
 
 **Hooks relacionados:**
 
@@ -445,7 +443,7 @@ Estado del chat:
 - `multer-storage-cloudinary` para almacenamiento directo
 - Transformaciones automáticas (resize, format)
 
-### Brevo (Sendinblue)
+### Zoho Mail (SMTP)
 
 **Uso:**
 
@@ -461,6 +459,8 @@ Estado del chat:
 - Recuperación de contraseña
 - Código 2FA
 - Notificaciones de seguridad
+
+El backend envía los correos por SMTP de Zoho a través de `config/mailer.js` (nodemailer).
 
 ## 🔐 Seguridad
 

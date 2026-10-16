@@ -2,21 +2,11 @@ import Cookies from 'js-cookie';
 
 /**
  * Limpia todas las cookies de autenticación relacionadas
- * Útil cuando se cambia de dominio o cuando la sesión expira
+ * Útil cuando la sesión expira
  */
 export function clearAuthCookies() {
     //limpiar cookies del dominio actual
     Cookies.remove("userData");
-
-    //intentar limpiar cookies de otros dominios (puede no funcionar por seguridad del navegador)
-    try {
-        Cookies.remove("userData", { domain: ".netlify.app" });
-        Cookies.remove("userData", { domain: ".lolmatch.online" });
-        Cookies.remove("userData", { domain: "lol-match.netlify.app" });
-        Cookies.remove("userData", { domain: "lolmatch.online" });
-    } catch (e) {
-        //ignorar errores de dominio (normal en navegadores por políticas de seguridad)
-    }
 }
 
 /**
